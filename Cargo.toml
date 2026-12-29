@@ -43,6 +43,10 @@ windows = { version = "0.58", features = [
 [target.'cfg(target_os = "windows")'.build-dependencies]
 winresource = "0.1"
 
+# Pin vergen below 9.1.0 to avoid librespot-core 0.8.0 vergen-lib 0.1.6 vs 9.1.0 mismatch
+[build-dependencies]
+vergen = { version = "=9.0.6", default-features = false }
+
 [profile.release]
 panic = "abort"
 codegen-units = 1
