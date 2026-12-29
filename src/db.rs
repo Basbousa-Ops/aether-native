@@ -638,6 +638,14 @@ impl Database {
         Ok(())
     }
 
+    pub fn clear_non_override_audio_matches(&self) -> Result<usize, String> {
+        let conn = self.conn.lock().map_err(|e| format!("DB lock poisoned: {e}"))?;
+        let rows = conn
+            .execute("DELETE FROM audio_matches WHERE is_override = 0", [])
+            .map_err(|e| format!("Failed to clear stale audio_matches: {e}"))?;
+        Ok(rows)
+    }
+
     // ─── Lyrics Cache ─────────────────────────────────────────────────────────
 
     pub fn get_lyrics(&self, track_id: &str) -> Result<Option<LyricsData>, String> {

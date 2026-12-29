@@ -1,20 +1,21 @@
 //! Overglow-inspired Liquid Glass theme palette & iced 0.13 style helpers.
 
+use iced::gradient::Linear;
 use iced::widget::{button, container, scrollable, slider, text_input};
-use iced::{Border, Color, Shadow, Theme, Vector};
+use iced::{Background, Border, Color, Degrees, Shadow, Theme, Vector};
 
-pub const BG_BASE: Color = Color::from_rgb(0.035, 0.035, 0.051); // #09090d
-pub const BG_SIDEBAR: Color = Color::from_rgb(0.051, 0.051, 0.075); // #0d0d13
-pub const BG_GLASS: Color = Color::from_rgb(0.075, 0.075, 0.106); // #13131b
-pub const BG_GLASS_HOVER: Color = Color::from_rgb(0.106, 0.106, 0.149); // #1b1b26
-pub const BG_PLAYER: Color = Color::from_rgb(0.059, 0.059, 0.086); // #0f0f16
+pub const BG_BASE: Color = Color::from_rgb(0.031, 0.027, 0.055); // #08070e
+pub const BG_SIDEBAR: Color = Color::from_rgba(0.055, 0.051, 0.090, 0.92);
+pub const BG_GLASS: Color = Color::from_rgba(0.095, 0.090, 0.145, 0.72);
+pub const BG_GLASS_HOVER: Color = Color::from_rgba(0.145, 0.135, 0.215, 0.86);
+pub const BG_PLAYER: Color = Color::from_rgba(0.055, 0.051, 0.088, 0.96);
 
-pub const BORDER_GLASS: Color = Color::from_rgba(1.0, 1.0, 1.0, 0.09);
-pub const BORDER_LUMINOUS: Color = Color::from_rgba(0.65, 0.55, 1.0, 0.30);
+pub const BORDER_GLASS: Color = Color::from_rgba(1.0, 1.0, 1.0, 0.10);
+pub const BORDER_LUMINOUS: Color = Color::from_rgba(0.65, 0.55, 1.0, 0.42);
 
-pub const TEXT_PRIMARY: Color = Color::from_rgb(0.957, 0.957, 0.973); // #f4f4f8
-pub const TEXT_SECONDARY: Color = Color::from_rgb(0.631, 0.631, 0.710); // #a1a1b5
-pub const TEXT_MUTED: Color = Color::from_rgb(0.420, 0.420, 0.502); // #6b6b80
+pub const TEXT_PRIMARY: Color = Color::from_rgb(0.965, 0.965, 0.985); // #f6f6fb
+pub const TEXT_SECONDARY: Color = Color::from_rgb(0.655, 0.655, 0.745); // #a7a7be
+pub const TEXT_MUTED: Color = Color::from_rgb(0.435, 0.435, 0.525); // #6f6f86
 
 pub const ACCENT_VIOLET: Color = Color::from_rgb(0.545, 0.361, 0.965); // #8b5cf6
 pub const ACCENT_ROSE: Color = Color::from_rgb(0.957, 0.247, 0.369); // #f43f5e
@@ -32,6 +33,18 @@ pub fn app_theme() -> Theme {
             danger: ACCENT_ROSE,
         },
     )
+}
+
+/// Deep obsidian-violet Liquid Glass backdrop gradient.
+pub fn app_bg_style(_theme: &Theme) -> container::Style {
+    let grad = Linear::new(Degrees(135.0))
+        .add_stop(0.0, Color::from_rgb(0.055, 0.039, 0.110)) // deep indigo-violet
+        .add_stop(0.48, Color::from_rgb(0.031, 0.027, 0.058)) // obsidian
+        .add_stop(1.0, Color::from_rgb(0.020, 0.035, 0.065)); // midnight cyan tint
+    container::Style {
+        background: Some(Background::Gradient(grad.into())),
+        ..Default::default()
+    }
 }
 
 pub fn sidebar_style(_theme: &Theme) -> container::Style {
@@ -55,7 +68,7 @@ pub fn glass_card_style(_theme: &Theme) -> container::Style {
             radius: 14.0.into(),
         },
         shadow: Shadow {
-            color: Color::from_rgba(0.0, 0.0, 0.0, 0.35),
+            color: Color::from_rgba(0.0, 0.0, 0.0, 0.38),
             offset: Vector::new(0.0, 4.0),
             blur_radius: 16.0,
         },
@@ -72,9 +85,24 @@ pub fn glass_card_active_style(_theme: &Theme) -> container::Style {
             radius: 14.0.into(),
         },
         shadow: Shadow {
-            color: Color::from_rgba(0.545, 0.361, 0.965, 0.18),
+            color: Color::from_rgba(0.545, 0.361, 0.965, 0.22),
             offset: Vector::new(0.0, 4.0),
             blur_radius: 20.0,
+        },
+        ..Default::default()
+    }
+}
+
+pub fn artwork_placeholder_style(_theme: &Theme) -> container::Style {
+    let grad = Linear::new(Degrees(135.0))
+        .add_stop(0.0, Color::from_rgba(0.545, 0.361, 0.965, 0.28))
+        .add_stop(1.0, Color::from_rgba(0.133, 0.827, 0.933, 0.16));
+    container::Style {
+        background: Some(Background::Gradient(grad.into())),
+        border: Border {
+            color: BORDER_GLASS,
+            width: 1.0,
+            radius: 10.0.into(),
         },
         ..Default::default()
     }
@@ -112,9 +140,9 @@ pub fn badge_style(color: Color) -> impl Fn(&Theme) -> container::Style {
 pub fn nav_button_style(active: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_theme: &Theme, status: button::Status| {
         let bg = if active {
-            Some(Color { a: 0.20, ..ACCENT_VIOLET }.into())
+            Some(Color { a: 0.22, ..ACCENT_VIOLET }.into())
         } else if matches!(status, button::Status::Hovered) {
-            Some(Color::from_rgba(1.0, 1.0, 1.0, 0.06).into())
+            Some(Color::from_rgba(1.0, 1.0, 1.0, 0.07).into())
         } else {
             None
         };
@@ -178,8 +206,8 @@ pub fn accent_button_style(_theme: &Theme, status: button::Status) -> button::St
 
 pub fn ghost_button_style(_theme: &Theme, status: button::Status) -> button::Style {
     let bg = match status {
-        button::Status::Hovered => Some(Color::from_rgba(1.0, 1.0, 1.0, 0.08).into()),
-        button::Status::Pressed => Some(Color::from_rgba(1.0, 1.0, 1.0, 0.14).into()),
+        button::Status::Hovered => Some(Color::from_rgba(1.0, 1.0, 1.0, 0.09).into()),
+        button::Status::Pressed => Some(Color::from_rgba(1.0, 1.0, 1.0, 0.15).into()),
         _ => None,
     };
     button::Style {
@@ -188,7 +216,7 @@ pub fn ghost_button_style(_theme: &Theme, status: button::Status) -> button::Sty
         border: Border {
             color: Color::TRANSPARENT,
             width: 0.0,
-            radius: 10.0.into(),
+            radius: 999.0.into(),
         },
         ..Default::default()
     }
@@ -197,7 +225,7 @@ pub fn ghost_button_style(_theme: &Theme, status: button::Status) -> button::Sty
 pub fn track_row_button_style(active: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_theme: &Theme, status: button::Status| {
         let bg = if active {
-            Some(Color { a: 0.16, ..ACCENT_VIOLET }.into())
+            Some(Color { a: 0.18, ..ACCENT_VIOLET }.into())
         } else if matches!(status, button::Status::Hovered) {
             Some(BG_GLASS_HOVER.into())
         } else {

@@ -48,8 +48,7 @@ pub fn install_taskbar_controls(tx: UnboundedSender<TaskbarAction>) {
                 CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
             };
             use windows::Win32::UI::Shell::{
-                ITaskbarList3, SetWindowSubclass, TaskbarList, THBF_ENABLED, THBN_CLICKED,
-                THB_FLAGS, THB_TOOLTIP, THUMBBUTTON,
+                ITaskbarList3, SetWindowSubclass, TaskbarList,
             };
 
             let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
@@ -69,6 +68,8 @@ pub fn install_taskbar_controls(tx: UnboundedSender<TaskbarAction>) {
             }
 
             unsafe {
+                apply_dwm_dark_and_backdrop(target_hwnd);
+
                 let taskbar: Result<ITaskbarList3, _> =
                     CoCreateInstance(&TaskbarList, None, CLSCTX_INPROC_SERVER);
                 if let Ok(tb) = taskbar {
@@ -82,7 +83,6 @@ pub fn install_taskbar_controls(tx: UnboundedSender<TaskbarAction>) {
                                 SUBCLASS_ID,
                                 0,
                             );
-                            let _ = THBN_CLICKED;
                             tracing::info!(
                                 "[Taskbar] Installed Windows Taskbar Thumbnail Toolbar (Prev / Play-Pause / Next)"
                             );
@@ -120,6 +120,32 @@ pub fn update_taskbar_playing(is_playing: bool) {
             }
         }
     });
+}
+
+#[cfg(target_os = "windows")]
+unsafe fn apply_dwm_dark_and_backdrop(hwnd: windows::Win32::Foundation::HWND) {
+    use std::ffi::c_void;
+    use windows::Win32::Graphics::Dwm::{
+        DwmSetWindowAttribute, DWMSBT_MAINWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
+        DWMWA_USE_IMMERSIVE_DARK_MODE,
+    };
+
+    let dark: i32 = 1;
+    let _ = DwmSetWindowAttribute(
+        hwnd,
+        DWMWA_USE_IMMERSIVE_DARK_MODE,
+        &dark as *const i32 as *const c_void,
+        std::mem::size_of::<i32>() as u32,
+    );
+
+    // Best-effort Windows 11 Mica backdrop (safely ignored on Windows 10)
+    let backdrop: i32 = DWMSBT_MAINWINDOW.0;
+    let _ = DwmSetWindowAttribute(
+        hwnd,
+        DWMWA_SYSTEMBACKDROP_TYPE,
+        &backdrop as *const i32 as *const c_void,
+        std::mem::size_of::<i32>() as u32,
+    );
 }
 
 #[cfg(target_os = "windows")]
